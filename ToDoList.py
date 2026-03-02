@@ -1,52 +1,81 @@
 def ToDoList():
-    ToDo = []
-
-    try:
-        with open("D:\\zadania.txt", "r", encoding="utf-8") as odczyt:
-            for line in odczyt:
-                clean_quest = line.strip()
-                ToDo.append(clean_quest)
-    except FileNotFoundError:
-        print("Brak pliku o ścieżce D:\\zadania.txt, zaczynam z pustą lustą!")
+    ToDo = load()
 
     while True:
-        choice = input("=====Menu=====\n1. Dodaj zadanie \n2. Wyświetl listę zadań \n3. Usuń zadanie \n4. Zakończ\n==============\nOpcja: ").strip()
+        choice = input("=====Menu=====\n1. Add task \n2. View tasks \n3. Complete task \n4. Delete task \n5. Exit\n==============\nOption: ").strip()
 
-        if choice == "4":
-            print("Zamykam aplikację!")
-            with open("D:\\zadania.txt", "w", encoding="utf-8") as zapis:
-                for quest in ToDo:
-                    zapis.write(quest + "\n")
+        if choice == "5":
+            print("Closing an app!")
+            save(ToDo)
             break
         
         elif choice == "1":
-            quest = input("Opisz zadanie!\n").strip()
-            ToDo.append(quest)
+            quest = input("==============\nDescribe your task: ").strip()
+            ToDo.append({"name": quest, "done": False})
 
         elif choice == "2":
             if len(ToDo) == 0:
-                print("Lista zadań jest pusta!")
+                print("==============\nTask list is empty!")
             else:
-                print("Twoje zadania:")
+                print("==============\nYour tasks:")
                 for idx, quest in enumerate(ToDo, 1):
-                    print(f"{idx}. {quest}")
+                    if quest["done"] == True:
+                        ended = "[✅]"
+                        print(f"{idx}. {ended} {quest['name']}")
+                    else:
+                        ended = "[❌]"
+                        print(f"{idx}. {ended} {quest['name']}")
 
         elif choice == "3":
-            remove_text = input("Wybierz zadanie do usunięcia\n").strip()
+            end = input("==============\nChoose task to complete: ")
+            try:
+                en = int(end)
+
+                if 1 <= en <= len(ToDo):
+                    ToDo[en - 1]["done"] = True
+                    print(f"Congrats! Task {en} is finished!")
+                
+                else:
+                    print("Task with this number doesn't exist!")
+
+            except ValueError:
+                print("Error! input a number, not a word!")
+
+        elif choice == "4":
+            remove_text = input("==============\nChoose task to delete: ").strip()
             try:
                 rem = int(remove_text)
 
                 if 1 <= rem <= len(ToDo):
                     ToDo.pop(rem - 1)
-                    print(f"Zadanie {rem} zostało usunięte!")
+                    print(f"Task {rem} is successfully deleted!")
 
                 else:
-                    print("Nie ma zadania o takim numerze!")
+                    print("Task with this number doesn't exist!")
 
             except ValueError:
-                print("Błąd! Wpisz cyfrę, a nie słowo!")
+                print("Error! input a number, not a word!")
 
         else:
-            print("Błąd! Nie ma takiej opcji. Spróbuj inną!")
+            print("Error! Option not found!")
+
+def load(): #loading saved data from txt
+    try:
+        final_list = []
+
+        with open("D:\\ToDo.txt", "r", encoding="utf-8") as reading:
+            for line in reading:
+                clean_quest = line.strip()
+                fragments = clean_quest.split(" | ")
+                final_list.append({"name": fragments[0], "done": fragments[1] == "True"})
+        return final_list
+    except FileNotFoundError:
+        print("File D:\\ToDo.txt not found, starting from empty list!")
+        return[]
+
+def save(list_to_save): #saving data to txt
+    with open("D:\\ToDo.txt", "w", encoding="utf-8") as saving:
+        for quest in list_to_save:
+            saving.write(f"{quest['name']} | {quest['done']} \n")
 
 ToDoList()
